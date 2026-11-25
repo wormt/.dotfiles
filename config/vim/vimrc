@@ -432,6 +432,10 @@ def RegisterLspServers()
     call add(servers, {'name': 'nixd', 'filetype': ['nix'], 'path': 'nixd', 'args': []})
   endif
 
+  if executable('gleam')
+    call add(servers, {'name': 'gleam', 'filetype': ['gleam'], 'path': 'gleam', 'args': ['lsp'], 'rootSearch': ['gleam.toml']})
+  endif
+
   if executable('ansible-language-server')
     var ansible_opts: dict<any> = {'ansible': {'validation': {'lint': {'enabled': v:true}}}}
     call add(servers, {'name': 'ansiblels', 'filetype': ['yaml.ansible'], 'path': 'ansible-language-server', 'args': ['--stdio'], 'initializationOptions': ansible_opts})
