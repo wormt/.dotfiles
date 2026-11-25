@@ -1,0 +1,15 @@
+[Unit]
+Description=Kokoro TTS FastAPI
+
+[Container]
+Image=ghcr.io/remsky/kokoro-fastapi-cpu:latest
+ContainerName=kokoro
+PublishPort=127.0.0.1:8880:8880
+AutoUpdate=registry
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
