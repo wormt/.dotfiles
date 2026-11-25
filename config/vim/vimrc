@@ -889,7 +889,7 @@ def GutterBase(base: string)
   echo $'gitgutter base: {(g:gitgutter_diff_base ==# '' ? 'index' : g:gitgutter_diff_base)}'
 enddef
 
-nnoremap <silent> <leader>gd <Cmd>GitGutterDiffOrig<CR>
+nnoremap <silent> <leader>gf <Cmd>GitGutterDiffOrig<CR>
 nnoremap <silent> <leader>gh <ScriptCmd>GutterBase('HEAD~1')<CR>
 nnoremap <silent> <leader>gm <ScriptCmd>GutterBase('main')<CR>
 nnoremap <silent> <leader>gl :call ToggleGitLens()<CR>
