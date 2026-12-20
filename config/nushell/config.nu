@@ -43,7 +43,9 @@ $env.HISTSIZE = 1048576
 
 $env.VIRTUAL_ENV_DISABLE_PROMPT = true
 
-$env.LLAMA_CPP_BASE_URL = 'http://cherubim.home.arpa:8080'
+# $env.LLAMA_CPP_BASE_URL = 'http://cherubim.home.arpa:8080'
+# $env.OLLAMA_BASE_URL = 'http://cherubim.home.arpa:11434'
+$env.OLLAMA_BASE_URL = 'http://cherubim.ts.brainworm.homes:11434'
 
 # https://github.com/jlcrochet/fast-completer
 # $env.config.completions.external = {
