@@ -4,10 +4,10 @@ modelRoles:
   slow: kimi-code/k3-256k
   judge: openrouter/cloudflare/clef-flash
   vision: kimi-code/k3-256k
-  advisor: llama.cpp/gemma-4-12B-it-qat-UD-Q4_K_XL
-  smol: llama.cpp/gemma-4-12B-it-qat-UD-Q4_K_XL
+  advisor: kimi-code/k3-256k
+  smol: opencode-go/deepseek-v4.1-flash
   web: web/parallel
-  default: kimi-code/k3
+  default: ollama/nemotron-bolt-e2b:latest
   image: openrouter/qwen/qwen-image-3-pro
   commit: openrouter/inclusionai/ling-3.0-flash:off
   tiny: openrouter/inclusionai/ling-3.0-flash:off
@@ -19,7 +19,7 @@ composer:
   tokenRate: true
 theme:
   dark: dark-copper
-setupVersion: 2
+setupVersion: 3
 memory:
   backend: sharpshooter
 sharpshooter:
@@ -62,7 +62,7 @@ astGrep:
 github:
   enabled: true
 secrets:
-  enabled: false
+  enabled: off
 terminal:
   showProgress: true
 prewalk:
@@ -76,12 +76,10 @@ dev:
 defaultThinkingLevel: auto
 retry:
   fallbackChains:
-    llama.cpp/*:
-      - kimi-code/k3-256k
     kimi-code/*:
       - openrouter/deepseek/deepseek-v4.1-flash
     openrouter/*:
-      - llama.cpp/gemma-4-12B-it-qat-UD-Q4_K_XL
+      - ollama/arete-27b-q5_k_m:latest
     opencode-go/*:
       - kimi-code/k3-256k
   fallbackOn: usage-limit
@@ -89,7 +87,7 @@ retry:
   modelFallback: true
 providers:
   maxInFlightRequests:
-    llama.cpp: 4
+    llama.cpp: 1
 bash:
   allowCompoundCommands: true
 python:
@@ -133,3 +131,7 @@ startup:
   changelogMode: expanded
 marketplace:
   autoUpdate: "off"
+update:
+  auto: false
+browser:
+  enabled: false
