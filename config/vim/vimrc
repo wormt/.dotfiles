@@ -40,6 +40,11 @@ set title
 set ttimeoutlen=67
 set updatetime=420
 set mouse=a
+if has("mouse_sgr")
+    set ttymouse=sgr
+else
+    set ttymouse=xterm2
+endif
 g:netrw_banner = 0
 g:netrw_liststyle = 3
 g:netrw_winsize = 25
