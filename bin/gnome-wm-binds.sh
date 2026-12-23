@@ -4,7 +4,7 @@ set -eu
 ts='/org/gnome/shell/extensions/tilingshell'
 wm='/org/gnome/desktop/wm/keybindings'
 
-bind() { dconf write "$1" "['$2']"; }
+bind() { /usr/bin/dconf write "$1" "['$2']"; }
 
 set_dir() {
   dir=$1 fkey=$2 arrow=$3
