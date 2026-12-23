@@ -7,7 +7,7 @@ modelRoles:
   advisor: kimi-code/k3-256k
   smol: opencode-go/deepseek-v4.1-flash
   web: web/parallel
-  default: ollama/nemotron-bolt-e2b:latest
+  default: ollama/qwen4-35b-a3b-ud-q4_k_xl:latest
   image: openrouter/qwen/qwen-image-3-pro
   commit: openrouter/inclusionai/ling-3.0-flash:off
   tiny: openrouter/inclusionai/ling-3.0-flash:off
