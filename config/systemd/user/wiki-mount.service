@@ -1,0 +1,11 @@
+[Unit]
+Description=mount gocryptfs wiki at ~/wiki
+
+[Service]
+Type=forking
+ExecStart=/usr/bin/gocryptfs -quiet -passfile=%h/.wiki.pass %h/wiki.gcfs %h/wiki
+ExecStop=/usr/bin/fusermount3 -u %h/wiki
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

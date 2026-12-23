@@ -1,5 +1,5 @@
 [Unit]
-Description=Kanata
+Description=Kanata keyboard remapper (window-manager prefix)
 Documentation=https://github.com/jtroo/kanata
 
 [Service]
