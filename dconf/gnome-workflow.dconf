@@ -5,6 +5,56 @@ auto-raise=false
 focus-mode='click'
 resize-with-right-button=true
 
+[org/gnome/desktop/background]
+color-shading-type='solid'
+picture-options='zoom'
+picture-uri='file:///home/asv/.local/share/backgrounds/2026-11-06-11-14-23-evolution-of-lisp-aliens_black.png'
+picture-uri-dark='file:///home/asv/.local/share/backgrounds/2026-11-06-11-14-23-evolution-of-lisp-aliens_black.png'
+primary-color='#000000000000'
+secondary-color='#000000000000'
+
+[org/gnome/desktop/screensaver]
+color-shading-type='solid'
+picture-options='zoom'
+picture-uri='file:///home/asv/.local/share/backgrounds/2026-11-06-11-14-23-evolution-of-lisp-aliens_black.png'
+primary-color='#000000000000'
+secondary-color='#000000000000'
+
+[org/gnome/desktop/session]
+idle-delay=uint32 300
+
+[org/gnome/desktop/privacy]
+report-technical-problems=false
+
+[org/gnome/settings-daemon/plugins/color]
+night-light-enabled=true
+night-light-schedule-automatic=false
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-timeout=7200
+sleep-inactive-ac-type='suspend'
+
+[org/gtk/gtk4/settings/file-chooser]
+date-format='regular'
+location-mode='path-bar'
+show-hidden=true
+sort-column='name'
+sort-directories-first=false
+sort-order='ascending'
+type-format='category'
+view-type='list'
+
+[org/gtk/settings/file-chooser]
+date-format='regular'
+location-mode='path-bar'
+show-hidden=true
+show-size-column=true
+show-type-column=true
+sort-column='name'
+sort-directories-first=false
+sort-order='ascending'
+type-format='category'
+
 [org/gnome/mutter]
 attach-modal-dialogs=false
 dynamic-workspaces=true
@@ -73,7 +123,8 @@ two-finger-scrolling-enabled=true
 
 [org/gnome/shell]
 allow-extension-installation=true
-enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'windows-search-provider@G-dH.github.com', 'caffeine@patapon.info', 'dash-to-panel@jderose9.github.com', 'ddterm@amezin.github.com', 'tilingshell@ferrarodomenico.com', 'just-perfection-desktop@just-perfection', 'activate-window-by-title@lucaswerkmeister.de']
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'windows-search-provider@G-dH.github.com', 'caffeine@patapon.info', 'dash-to-panel@jderose9.github.com', 'ddterm@amezin.github.com', 'tilingshell@ferrarodomenico.com', 'just-perfection-desktop@just-perfection', 'activate-window-by-title@lucaswerkmeister.de', 'dynamic-music-pill@andbal']
+favorite-apps=['com.mitchellh.ghostty.desktop', 'org.keepassxc.KeePassXC.desktop', 'org.gnome.Nautilus.desktop', 'org.ladybird.Ladybird.desktop', 'helium.desktop', 'org.signal.Signal.desktop', 'im.dino.Dino.desktop', 'chat.delta.desktop.desktop', 'reroute-chat.desktop', 'com.github.johnfactotum.Foliate.desktop']
 
 [org/gnome/shell/app-switcher]
 current-workspace-only=false
@@ -144,6 +195,36 @@ status-icon-padding=0
 trans-use-custom-opacity=true
 tray-padding=4
 window-preview-title-position='TOP'
+
+[org/gnome/shell/extensions/dynamic-music-pill]
+always-show-pill=true
+compatibility-delay=false
+dock-position=0
+enable-blur-pill=false
+enable-lyrics=false
+enable-transparency=true
+has-seen-first-hint=true
+hide-default-player=true
+hide-text=false
+invert-scroll-animation=false
+panel-pill-width=192
+pill-dynamic-width=false
+popup-custom-width=360
+popup-follow-radius=true
+popup-vinyl-rotate=true
+popup-vinyl-speed=10
+popup-vinyl-square=true
+position-mode=2
+scroll-action='volume'
+scroll-on-hover-only=false
+shadow-opacity=15
+sync-accent-color=false
+target-container=3
+transparency-art=false
+transparency-strength=80
+transparency-text=false
+transparency-vis=false
+visualizer-style=2
 
 [org/gnome/shell/extensions/just-perfection]
 accent-color-icon=false
