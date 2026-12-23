@@ -2,4 +2,6 @@
 date-time-format='detailed'
 default-folder-viewer='icon-view'
 migrated-gtk-settings=true
+show-create-link=true
+show-delete-permanently=true
 show-image-thumbnails='local-only'
