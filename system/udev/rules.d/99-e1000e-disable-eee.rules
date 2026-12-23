@@ -1,0 +1,1 @@
+ACTION=="add", SUBSYSTEM=="net", DRIVER=="e1000e", RUN+="/usr/sbin/ethtool --set-eee  eee off"
