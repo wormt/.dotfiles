@@ -1,0 +1,34 @@
+// VCS & build artifacts
+.git
+node_modules
+target
+.venv
+.terraform
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+// Encrypted vaults & key material
+*.gcfs
+*.p12
+*.p12-*
+*.pfx
+*.key
+*.pem
+
+// OS / editor / SQLite lock & journal junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.Trash-*
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.lock
+*.sock
+*.swp
+*.swo
+*~
+.obsidian/workspace*.json
