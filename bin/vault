@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IDLE_TIMEOUT="${VAULT_IDLE:-30m}"
+RUNTIME_BASE="/run/user/$(id -u)/vaults"
+
+vault_paths() {
+  case "$1" in
+    ssh)      echo "$HOME/.ssh.gcfs:$HOME/.ssh:static" ;;
+    secrets)  echo "$HOME/.secrets.gcfs:$HOME/.secrets:static" ;;
+    infra)    echo "$HOME/.infra.gcfs:$RUNTIME_BASE/infra:runtime" ;;
+    private)  echo "$HOME/.private.gcfs:$RUNTIME_BASE/private:runtime" ;;
+    irl)      echo "$HOME/Vaults/irl.gcfs:$RUNTIME_BASE/irl:runtime" ;;
+    snooping) echo "$HOME/Vaults/snooping.gcfs:$RUNTIME_BASE/snooping:runtime" ;;
+    work)     echo "$HOME/Vaults/.work.gcfs:$RUNTIME_BASE/work:runtime" ;;
+    *)        echo "Unknown vault: $1" >&2; return 1 ;;
+  esac
+}
+
+ALL_VAULTS=(ssh secrets infra private irl snooping work)
+
+cmd_status() {
+  for v in "${ALL_VAULTS[@]}"; do
+    IFS=: read -r cipher mount _ < <(vault_paths "$v")
+    if mountpoint -q "$mount" 2>/dev/null; then
+      printf "%-10s OPEN    %s\n" "$v" "$mount"
+    elif [ -f "$cipher/gocryptfs.conf" ]; then
+      printf "%-10s CLOSED  %s\n" "$v" "$cipher"
+    else
+      printf "%-10s UNINIT  %s\n" "$v" "$cipher"
+    fi
+  done
+}
+
+cmd_open() {
+  local v="$1"
+  local passfile="${2:-}"
+  IFS=: read -r cipher mount _ < <(vault_paths "$v")
+  if [ ! -f "$cipher/gocryptfs.conf" ]; then
+    echo "Vault $v is not initialized at $cipher" >&2
+    return 1
+  fi
+  if mountpoint -q "$mount" 2>/dev/null; then
+    echo "$v already mounted at $mount"
+    return 0
+  fi
+  mkdir -p "$mount" && chmod 0700 "$mount"
+  # Auto-unmount on idle so secrets are not exposed to idle processes.
+  if [ -n "$passfile" ]; then
+    gocryptfs -q -idle "$IDLE_TIMEOUT" -passfile "$passfile" "$cipher" "$mount"
+  else
+    gocryptfs -idle "$IDLE_TIMEOUT" "$cipher" "$mount"
+  fi
+  echo "Opened $v at $mount (idle timeout: $IDLE_TIMEOUT)"
+}
+
+cmd_close() {
+  local target="$1"
+  local list=("$target")
+  [ "$target" = "all" ] && list=("${ALL_VAULTS[@]}")
+  for v in "${list[@]}"; do
+    IFS=: read -r _ mount kind < <(vault_paths "$v")
+    if mountpoint -q "$mount" 2>/dev/null; then
+      fusermount3 -u "$mount"
+      [ "$kind" = "runtime" ] && rmdir "$mount" 2>/dev/null || true
+      echo "Closed $v"
+    fi
+  done
+}
+
+case "${1:-status}" in
+  status) cmd_status ;;
+  open)   cmd_open "${2:?usage: vault open <name>}" "${3:-}" ;;
+  close)  cmd_close "${2:-all}" ;;
+  *)
+    echo "Usage: vault {status|open <name> [passfile]|close <name|all>}" >&2
+    exit 1
+    ;;
+esac
