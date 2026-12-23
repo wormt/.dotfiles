@@ -108,7 +108,7 @@ def --wrapped --env az [...args] {
   $env.AZURE_CORE_DISABLE_CONFIRM_PROMPT = true
   $env.AZURE_EXTENSION_USE_DYNAMIC_INSTALL = false
 
-  if ($args.0 == 'login') {
+  if ($args.0? in ['login' 'ssh']) {
     ^az ...$args
     # ^proxychains4 -q az ...$args
   } else {

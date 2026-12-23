@@ -86,6 +86,7 @@ def PackInit()
   call minpac#add('Eliot00/git-lens.vim')
 
   #useful shortcuts
+  call minpac#add('christoomey/vim-tmux-navigator')
   call minpac#add('ubaldot/vim-op-surround')
   call minpac#add('mao-yining/undotree.vim')
   packadd comment
@@ -96,24 +97,6 @@ def PackInit()
   # vimwiki :)
   call minpac#add('vimwiki/vimwiki')
 enddef
-
-# C-h/j/k/l for vim splits, then tmux panes
-def TmuxFocus(dir: string)
-  job_start(['tmux', 'select-pane', '-t', $TMUX_PANE, '-' .. dir])
-enddef
-
-def Nav(cmd: string, dir: string)
-  var prev = winnr()
-  execute 'wincmd ' .. cmd
-  if winnr() == prev && !empty($TMUX) && !empty($TMUX_PANE)
-    TmuxFocus(dir)
-  endif
-enddef
-
-nnoremap <silent> <C-h> <ScriptCmd>Nav('h', 'L')<CR>
-nnoremap <silent> <C-j> <ScriptCmd>Nav('j', 'D')<CR>
-nnoremap <silent> <C-k> <ScriptCmd>Nav('k', 'U')<CR>
-nnoremap <silent> <C-l> <ScriptCmd>Nav('l', 'R')<CR>
 
 command! PackUpdate source $MYVIMRC | call PackInit() | call minpac#update()
 command! PackClean  source $MYVIMRC | call PackInit() | call minpac#clean()
@@ -888,14 +871,106 @@ packadd! editorconfig
 g:gitgutter_sign_priority = 9
 
 def GutterBase(base: string)
+  g:gutter_mine = false
+  g:gutter_unmerged = false
   g:gitgutter_diff_base = get(g:, 'gitgutter_diff_base', '') ==# base ? '' : base
   GitGutterAll
   echo $'gitgutter base: {(g:gitgutter_diff_base ==# '' ? 'index' : g:gitgutter_diff_base)}'
 enddef
 
+# gitgutter has one global base, but tabs span repos, so each buffer keeps the
+# newest commit in its own repo that its user.email did not author.
+def MineBase(): string
+  var dir = shellescape(expand('%:p:h'))
+  var me = trim(system($'git -C {dir} config user.email'))
+  if v:shell_error != 0 || me ==# ''
+    return ''
+  endif
+  for line in systemlist($'git -C {dir} log -n 500 --format=%H%x09%ae HEAD')
+    var parts = split(line, "\t", true)
+    if len(parts) == 2 && parts[1] !=? me
+      return parts[0]
+    endif
+  endfor
+  return ''
+enddef
+
+def ApplyMineBase()
+  if !get(g:, 'gutter_mine', false) || &buftype !=# '' || expand('%:p') ==# ''
+    return
+  endif
+  if get(b:, 'gutter_mine_gen', -1) != g:gutter_mine_gen
+    b:gutter_mine_base = MineBase()
+    b:gutter_mine_gen = g:gutter_mine_gen
+  endif
+  g:gitgutter_diff_base = b:gutter_mine_base
+  GitGutter
+enddef
+
+def GutterMine()
+  g:gutter_unmerged = false
+  g:gutter_mine = !get(g:, 'gutter_mine', false)
+  if g:gutter_mine
+    g:gutter_mine_gen = get(g:, 'gutter_mine_gen', 0) + 1
+    ApplyMineBase()
+    echo $'gitgutter base: last commit not by you ({get(b:, 'gutter_mine_base', '')[: 7]})'
+  else
+    g:gitgutter_diff_base = ''
+    GitGutterAll
+    echo 'gitgutter base: index'
+  endif
+enddef
+
+# Diff against the point where this branch left the upstream development
+# branch, so the gutter marks everything not yet merged there.
+def UnmergedBase(): string
+  var dir = shellescape(expand('%:p:h'))
+  for ref in ['origin/development', 'origin/develop', 'origin/master', 'origin/main']
+    var base = trim(system($'git -C {dir} merge-base HEAD {ref} 2>/dev/null'))
+    if v:shell_error == 0 && base !=# ''
+      return base
+    endif
+  endfor
+  return ''
+enddef
+
+def ApplyUnmergedBase()
+  if !get(g:, 'gutter_unmerged', false) || &buftype !=# '' || expand('%:p') ==# ''
+    return
+  endif
+  if get(b:, 'gutter_unmerged_gen', -1) != g:gutter_unmerged_gen
+    b:gutter_unmerged_base = UnmergedBase()
+    b:gutter_unmerged_gen = g:gutter_unmerged_gen
+  endif
+  g:gitgutter_diff_base = b:gutter_unmerged_base
+  GitGutter
+enddef
+
+def GutterUnmerged()
+  g:gutter_mine = false
+  g:gutter_unmerged = !get(g:, 'gutter_unmerged', false)
+  if g:gutter_unmerged
+    g:gutter_unmerged_gen = get(g:, 'gutter_unmerged_gen', 0) + 1
+    ApplyUnmergedBase()
+    echo $'gitgutter base: merge-base with upstream development ({get(b:, 'gutter_unmerged_base', '')[: 7]})'
+  else
+    g:gitgutter_diff_base = ''
+    GitGutterAll
+    echo 'gitgutter base: index'
+  endif
+enddef
+
+augroup GutterMine
+  autocmd!
+  autocmd BufEnter * ApplyMineBase()
+  autocmd BufEnter * ApplyUnmergedBase()
+augroup END
+
 nnoremap <silent> <leader>gf <Cmd>GitGutterDiffOrig<CR>
 nnoremap <silent> <leader>gh <ScriptCmd>GutterBase('HEAD~1')<CR>
 nnoremap <silent> <leader>gm <ScriptCmd>GutterBase('main')<CR>
+nnoremap <silent> <leader>gy <ScriptCmd>GutterMine()<CR>
+nnoremap <silent> <leader>gu <ScriptCmd>GutterUnmerged()<CR>
 nnoremap <silent> <leader>gl :call ToggleGitLens()<CR>
 
 g:op_surround_maps = [
